@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Recovery - Ai Assistant</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Assistant.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .recovery-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+            color: #1f2937;
+        }
+
+        p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #f97316;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: #f97316;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #ea580c;
+        }
+
+        .error {
+            color: #ef4444;
+            background: #fee2e2;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .credentials-box {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .cred-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .cred-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .cred-value {
+            font-family: monospace;
+            font-size: 1rem;
+            color: #1f2937;
+            background: #fff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            border: 1px solid #d1d5db;
+            display: block;
+            margin-top: 0.25rem;
+            word-break: break-all;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 1rem;
+            color: #f97316;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="recovery-card">
+        <h1>Admin Recovery</h1>
+
+        {% if success %}
+        <p>Authentication successful. Here are your credentials:</p>
+        <div class="credentials-box">
+            <div class="cred-item">
+                <span class="cred-label">Admin Key</span>
+                <span class="cred-value">{{ admin_key }}</span>
+            </div>
+            <div class="cred-item">
+                <span class="cred-label">Password</span>
+                <span class="cred-value">{{ admin_password }}</span>
+            </div>
+        </div>
+        <a href="{{ url_for('admin_login') }}" class="btn" style="display:block; text-decoration:none;">Go to Login</a>
+        {% else %}
+        <p>Enter your recovery code to reveal your admin credentials.</p>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="recovery_code">Recovery Code</label>
+                <input type="password" id="recovery_code" name="recovery_code" required
+                    placeholder="Enter recovery code">
+            </div>
+            <button type="submit" class="btn">Reveal Credentials</button>
+        </form>
+        <a href="{{ url_for('admin_login') }}" class="back-link">Back to Login</a>
+        <a href="{{ url_for('admin_emergency_recovery') }}" class="back-link"
+            style="color: #ef4444; margin-top: 0.5rem; display: block;">🆘 Emergency Recovery (Forgot Recovery
+            Code?)</a>
+        {% endif %}
+    </div>
+</body>
+
+</html>

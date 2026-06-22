@@ -1,0 +1,10 @@
+secret.txt
+logs/
+*.env
+__pycache__/
+*.pyc
+localStorage.json
+venv/
+list_models.py
+models_list.txt
+models.txt

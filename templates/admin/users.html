@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Admin</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Assistant.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f97316;
+            --primary-hover: #ea580c;
+            --sidebar-bg: #ffffff;
+            --bg-color: #fff7ed;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --input-bg: #ffffff;
+            --header-height: 64px;
+            --sidebar-width: 260px;
+        }
+
+        [data-theme="dark"] {
+            --sidebar-bg: #1f2937;
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --text-color: #f3f4f6;
+            --text-light: #9ca3af;
+            --border-color: #374151;
+            --input-bg: #374151;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            padding-top: var(--header-height);
+            box-sizing: border-box;
+        }
+
+        /* Full Width Header */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 100;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-right: 2rem;
+            width: var(--sidebar-width);
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        /* SVG Icon styling */
+        .icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        /* Sidebar Below Header - Floating Style */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 0.3rem 0.3rem;
+            position: fixed;
+            top: calc(var(--header-height) + 10px);
+            bottom: 5px;
+            left: 10px;
+            border-radius: 22px;
+            transition: transform 0.3s ease, background-color 0.3s, border-color 0.3s;
+            z-index: 90;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 80;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Nav Links */
+        .nav-link {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(249, 115, 22, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background-color: rgba(249, 115, 22, 0.15);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            color: #ef4444;
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: calc(var(--sidebar-width) + 20px);
+            flex: 1;
+            padding: 2rem;
+            width: calc(100% - (var(--sidebar-width) + 20px));
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        .menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 0.5rem;
+            margin-right: 1rem;
+        }
+
+        .header-title-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-color);
+            padding-left: 1rem;
+            border-left: 1px solid var(--border-color);
+            margin-left: 1rem;
+        }
+
+        .theme-toggle {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid transparent;
+            color: var(--text-color);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(249, 115, 22, 0.1);
+        }
+
+        /* Content Components */
+        .search-box {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            min-width: 200px;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .users-table-container {
+            overflow-x: auto;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .users-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-collapse: collapse;
+            min-width: 700px;
+            /* Prevent crushing on small screens */
+        }
+
+        .users-table th,
+        .users-table td {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .users-table th {
+            background-color: rgba(249, 115, 22, 0.05);
+            /* Very light orange tint */
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.2s ease-out;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-desc {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                top: var(--header-height);
+                height: calc(100vh - var(--header-height));
+                z-index: 100;
+                border: 1px solid var(--border-color);
+                border-radius: 0;
+                left: 0;
+                bottom: 0;
+                width: 260px;
+                padding: 1.5rem;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .header-logo {
+                width: auto;
+                margin-right: 0.5rem;
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1.5rem;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .page-title {
+                border-left: none;
+                margin-left: 0.5rem;
+                padding-left: 0;
+                font-size: 1rem;
+            }
+
+            .top-header {
+                padding: 0 1rem;
+            }
+
+            /* Stack search box on mobile */
+            .search-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .btn-sm {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <header class="top-header">
+        <div class="header-title-section">
+            <button class="menu-btn" onclick="toggleSidebar()">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <a href="#" class="header-logo">
+                <svg class="icon logo-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+                <span>Admin Panel</span>
+            </a>
+
+            <div class="page-title">User Management</div>
+        </div>
+
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+            <span id="themeIcon"></span>
+        </button>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <nav style="margin-top: 0;">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="9"></rect>
+                    <rect x="14" y="3" width="7" height="5"></rect>
+                    <rect x="14" y="12" width="7" height="9"></rect>
+                    <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('admin_users') }}" class="nav-link active">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Users
+            </a>
+            <a href="{{ url_for('home') }}" class="nav-link" target="_blank">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path
+                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                    </path>
+                </svg>
+                View Site
+            </a>
+        </nav>
+        <a href="{{ url_for('admin_logout') }}" class="nav-link logout-btn">
+            <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Sign Out
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <form class="search-box" method="GET">
+            <input type="text" name="search" class="search-input" placeholder="Search by email..."
+                value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"
+                    style="width:16px; height:16px;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Search
+            </button>
+            {% if search_query %}
+            <a href="{{ url_for('admin_users') }}" class="btn btn-secondary" style="text-decoration:none;">
+                <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"
+                    style="width:16px; height:16px;">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                Clear
+            </a>
+            {% endif %}
+        </form>
+
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Father's Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 500">{{ user.name }}</div>
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.father_name }}</td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{{ url_for('admin_user_chats', user_id=user._id) }}"
+                                    class="btn btn-secondary btn-sm"
+                                    style="text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem;">
+                                    <svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"
+                                        style="width:14px; height:14px;">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    Chats
+                                </a>
+                                <button onclick="openResetModal('{{ user._id }}', '{{ user.email }}')"
+                                    class="btn btn-primary btn-sm">Reset</button>
+                                <button onclick="deleteUser('{{ user._id }}', '{{ user.email }}')"
+                                    class="btn btn-danger btn-sm">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-light);">
+                            No users found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Reset Password Modal -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Reset Password</div>
+            <div class="modal-desc">Enter a new secure password for <span id="resetUserEmail"
+                    style="font-weight:600; color: var(--primary-color)"></span></div>
+
+            <input type="password" id="newPassword" class="search-input" style="width:100%; box-sizing:border-box;"
+                placeholder="New Pasword">
+
+            <div class="modal-actions">
+                <button onclick="closeResetModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="submitResetPassword()" class="btn btn-primary">Reset Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sunIcon = `<svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+        const moonIcon = `<svg class="icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const closeBtn = document.querySelector('.close-sidebar-btn');
+
+        function checkScreenSize() {
+            if (window.innerWidth > 768) {
+                if (closeBtn) closeBtn.style.display = 'none';
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+        window.addEventListener('resize', checkScreenSize);
+        checkScreenSize();
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('admin_theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const iconContainer = document.getElementById('themeIcon');
+            iconContainer.innerHTML = theme === 'dark' ? sunIcon : moonIcon;
+        }
+
+        const savedTheme = localStorage.getItem('admin_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        // --- User Mgmt Logic ---
+        let currentUserId = null;
+
+        function openResetModal(userId, email) {
+            currentUserId = userId;
+            document.getElementById('resetUserEmail').textContent = email;
+            document.getElementById('newPassword').value = '';
+            document.getElementById('resetModal').classList.add('show');
+            document.getElementById('newPassword').focus();
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.remove('show');
+            currentUserId = null;
+        }
+
+        async function submitResetPassword() {
+            const password = document.getElementById('newPassword').value;
+            if (!password || password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/users/${currentUserId}/reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `new_password=${encodeURIComponent(password)}`
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Password reset successfully');
+                    closeResetModal();
+                } else {
+                    alert(data.error || 'Failed to reset password');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred');
+            }
+        }
+
+        async function deleteUser(userId, email) {
+            if (!confirm(`Are you sure you want to delete user ${email}? This cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/users/${userId}/delete`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert(data.error || 'Failed to delete user');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred');
+            }
+        }
+
+        document.getElementById('resetModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeResetModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

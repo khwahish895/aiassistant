@@ -1,0 +1,14 @@
+flask
+pymongo
+python-dotenv
+requests
+dnspython
+werkzeug
+gunicorn
+PyPDF2
+python-docx
+
+# ML Knowledge Base Dependencies
+chromadb>=0.4.22
+sentence-transformers>=2.2.0
+numpy>=1.24.0

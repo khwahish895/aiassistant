@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Recovery - Admin</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Assistant.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f97316;
+            --primary-hover: #ea580c;
+            --bg-color: #fff7ed;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 0.5rem;
+            color: var(--primary-color);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            color: var(--text-color);
+            font-size: 0.8rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 0.75rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.5rem;
+            padding: 0.6rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #1e40af;
+        }
+
+        .back-link {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            padding: 8px 0;
+        }
+
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #f97316;
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid #f97316;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            background: rgba(249, 115, 22, 0.05);
+        }
+
+        .back-link a:hover {
+            background: #f97316;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .back-link svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            flex-shrink: 0;
+        }
+
+        .alert {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .otp-input {
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 8px;
+            font-weight: 600;
+        }
+
+        .otp-timer {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .resend-link {
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend-link.disabled {
+            color: #9ca3af;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .recovery-display {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+        }
+
+        .recovery-display strong {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .recovery-display code {
+            background: #fff7ed;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: block;
+            word-break: break-all;
+            font-size: 1.25rem;
+            border: 1px solid #fed7aa;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <h1 id="pageTitle">Emergency Recovery</h1>
+            <p class="subtitle" id="pageSubtitle">Verify your identity to reveal your Recovery Code</p>
+        </div>
+
+        <div class="info-box">
+            🔒 For security, please provide your registered personal information
+        </div>
+
+        <div id="errorMessage" class="alert error"></div>
+        <div id="successMessage" class="alert success"></div>
+
+        <!-- Step 1: Personal Info Verification -->
+        <div id="personalInfoStep">
+            <div class="form-group">
+                <label for="admin_name">Admin Name</label>
+                <input type="text" id="admin_name" name="admin_name" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="admin_dob">Date of Birth</label>
+                <input type="date" id="admin_dob" name="admin_dob" required>
+            </div>
+
+            <div class="form-group">
+                <label for="admin_aadhar">Aadhar Number (Last 4 digits)</label>
+                <input type="text" id="admin_aadhar" name="admin_aadhar" required placeholder="XXXX" maxlength="4"
+                    pattern="[0-9]{4}">
+            </div>
+
+            <button type="button" class="btn" id="sendOtpBtn">Send Verification Code</button>
+        </div>
+
+        <!-- Step 2: OTP Verification -->
+        <div id="otpStep" class="hidden">
+            <div class="form-group">
+                <label for="otp">Enter Verification Code</label>
+                <input type="text" id="otp" name="otp" maxlength="6" class="otp-input" placeholder="000000" required>
+            </div>
+
+            <div class="otp-timer">
+                Code expires in <span id="countdown">5:00</span>
+            </div>
+
+            <button type="button" class="btn" id="verifyOtpBtn">Verify & Get Recovery Code</button>
+
+            <div class="otp-timer" style="margin-top: 0.75rem;">
+                Didn't receive code? <span class="resend-link disabled" id="resendLink">Resend</span>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="{{ url_for('admin_recovery') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Recovery
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let personalInfo = {};
+        let countdownInterval = null;
+
+        function showMessage(message, type) {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (type === 'error') {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            } else {
+                successDiv.innerHTML = message;
+                successDiv.style.display = 'block';
+            }
+        }
+
+        // Start countdown timer
+        function startCountdown() {
+            let timeLeft = 300; // 5 minutes
+            const countdownEl = document.getElementById('countdown');
+            const resendLink = document.getElementById('resendLink');
+
+            resendLink.classList.add('disabled');
+
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                countdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownEl.textContent = 'Expired';
+                    resendLink.classList.remove('disabled');
+                }
+            }, 1000);
+        }
+
+        // Step 1: Verify Personal Info and Send OTP
+        document.getElementById('sendOtpBtn').addEventListener('click', async function () {
+            const admin_name = document.getElementById('admin_name').value.trim();
+            const admin_dob = document.getElementById('admin_dob').value.trim();
+            const admin_aadhar = document.getElementById('admin_aadhar').value.trim();
+
+            if (!admin_name || !admin_dob || !admin_aadhar) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (admin_aadhar.length !== 4) {
+                showMessage('Please enter exactly 4 digits for Aadhar', 'error');
+                return;
+            }
+
+            // Store personal info
+            personalInfo = { admin_name, admin_dob, admin_aadhar };
+
+            this.disabled = true;
+            this.textContent = 'Sending Code...';
+
+            try {
+                const response = await fetch('/api/send-admin-recovery-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Verification code sent to admin email!', 'success');
+
+                    setTimeout(() => {
+                        document.getElementById('personalInfoStep').classList.add('hidden');
+                        document.getElementById('otpStep').classList.remove('hidden');
+                        document.getElementById('pageSubtitle').textContent = 'Check your email for the code';
+                        startCountdown();
+                    }, 1500);
+                } else {
+                    showMessage(data.error || 'Failed to send verification code', 'error');
+                }
+
+            } catch (error) {
+                console.error('Send OTP error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            } finally {
+                this.disabled = false;
+                this.textContent = 'Send Verification Code';
+            }
+        });
+
+        // Step 2: Verify OTP and Get Recovery Code
+        document.getElementById('verifyOtpBtn').addEventListener('click', async function () {
+            const otp = document.getElementById('otp').value.trim();
+
+            if (!otp || otp.length !== 6) {
+                showMessage('Please enter a valid 6-digit code', 'error');
+                return;
+            }
+
+            this.disabled = true;
+            this.textContent = 'Verifying...';
+
+            try {
+                const response = await fetch('/api/verify-admin-recovery-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        otp: otp,
+                        admin_name: personalInfo.admin_name,
+                        admin_dob: personalInfo.admin_dob,
+                        admin_aadhar: personalInfo.admin_aadhar
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const credentialsHtml = `
+                        <strong style="font-size: 1.1rem;">${data.message}</strong><br><br>
+                        <div class="recovery-display">
+                            <strong>Recovery Code</strong>
+                            <code>${data.recovery_code}</code>
+                        </div>
+                        <br><strong style="color: #065f46; font-size: 0.875rem;">✅ ${data.note}</strong>
+                    `;
+
+                    showMessage(credentialsHtml, 'success');
+                    clearInterval(countdownInterval);
+
+                    // Hide OTP step
+                    document.getElementById('otpStep').style.display = 'none';
+                    document.getElementById('pageTitle').textContent = 'Recovery Code Retrieved';
+                    document.getElementById('pageSubtitle').textContent = 'Use this code on the Admin Recovery page';
+                } else {
+                    showMessage(data.error || 'Verification failed', 'error');
+                }
+            } catch (error) {
+                console.error('Verify OTP error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            } finally {
+                this.disabled = false;
+                this.textContent = 'Verify & Get Recovery Code';
+            }
+        });
+
+        // Resend OTP
+        document.getElementById('resendLink').addEventListener('click', async function () {
+            if (this.classList.contains('disabled')) return;
+
+            try {
+                const response = await fetch('/api/send-admin-recovery-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('New code sent to admin email!', 'success');
+                    clearInterval(countdownInterval);
+                    startCountdown();
+                } else {
+                    showMessage(data.error || 'Failed to resend code', 'error');
+                }
+
+            } catch (error) {
+                console.error('Resend OTP error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            }
+        });
+
+        // Only allow numbers in Aadhar field
+        document.getElementById('admin_aadhar').addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+
+        // Only allow numbers in OTP field
+        document.getElementById('otp').addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+
+</html>

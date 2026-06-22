@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - AI Assistant</title>
+    <link rel="icon" href="{{ url_for('static', filename='Assistant.png') }}" type="image/x-icon">
+
+    <style>
+        :root {
+            /* Light Theme (Default) */
+            --bg-body: #f9fafb;
+            --bg-surface: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --hover-bg: #f9fafb;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+            --accent-primary: #f97316;
+            --accent-hover: #ea580c;
+        }
+
+        body.dark-mode {
+            /* Dark Theme */
+            --bg-body: #0f172a;
+            --bg-surface: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .back-btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .settings-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item-label {
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .settings-item-description {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 26px;
+        }
+
+        .settings-select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 120px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">AI</div>
+            <div class="logo-text">Assistant Settings</div>
+        </div>
+        <button class="back-btn" onclick="window.location.href='/'">← Back to Chat</button>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Customize your AI Assistant experience</p>
+
+        <!-- Account Settings -->
+        <div class="settings-card">
+            <div class="settings-section-title">Account</div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Email</div>
+                    <div class="settings-item-description" id="userEmail">Loading...</div>
+                </div>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Change Password</div>
+                    <div class="settings-item-description">Update your account password</div>
+                </div>
+                <button class="settings-select" onclick="window.location.href='/change-password'">Change</button>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Forgot Password</div>
+                    <div class="settings-item-description">Reset your password via email</div>
+                </div>
+                <button class="settings-select" onclick="window.location.href='/forgot-password'">Reset</button>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Logout</div>
+                    <div class="settings-item-description">Sign out of your account</div>
+                </div>
+                <button class="settings-select" onclick="logout()"
+                    style="background: #ef4444; color: white; border: none;">Logout</button>
+            </div>
+        </div>
+
+        <!-- Appearance Settings -->
+        <div class="settings-card">
+            <div class="settings-section-title">Appearance</div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Dark Mode</div>
+                    <div class="settings-item-description">Toggle dark theme</div>
+                </div>
+                <div class="toggle-switch" id="darkModeToggle" onclick="toggleTheme()"></div>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Font Size</div>
+                    <div class="settings-item-description">Adjust text size in chat</div>
+                </div>
+                <select class="settings-select" id="fontSizeSelect" onchange="changeFontSize(this.value)">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Chat Behavior Settings -->
+        <div class="settings-card">
+            <div class="settings-section-title">Chat Behavior</div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Auto-scroll</div>
+                    <div class="settings-item-description">Automatically scroll to bottom after responses</div>
+                </div>
+                <div class="toggle-switch active" id="autoScrollToggle" onclick="toggleSetting('autoScroll')"></div>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Sound Notifications</div>
+                    <div class="settings-item-description">Play sound when new messages arrive</div>
+                </div>
+                <div class="toggle-switch" id="soundToggle" onclick="toggleSetting('sound')"></div>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Enter to Send</div>
+                    <div class="settings-item-description">Press Enter to send (Shift+Enter for new line)</div>
+                </div>
+                <div class="toggle-switch active" id="enterToSendToggle" onclick="toggleSetting('enterToSend')"></div>
+            </div>
+        </div>
+
+        <!-- Data & Privacy Settings -->
+        <div class="settings-card">
+            <div class="settings-section-title">Data & Privacy</div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-item-label">Save Chat History</div>
+                    <div class="settings-item-description">Store conversations in database for later access</div>
+                </div>
+                <div class="toggle-switch active" id="saveHistoryToggle" onclick="toggleSetting('saveHistory')"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            updateThemeToggle();
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        function updateThemeToggle() {
+            const toggle = document.getElementById('darkModeToggle');
+            if (document.body.classList.contains('dark-mode')) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+        }
+
+        // Setting toggle
+        function toggleSetting(setting) {
+            const toggle = document.getElementById(setting + 'Toggle');
+            toggle.classList.toggle('active');
+            const isActive = toggle.classList.contains('active');
+            localStorage.setItem(setting, isActive);
+        }
+
+        // Font size change
+        function changeFontSize(size) {
+            localStorage.setItem('fontSize', size);
+        }
+
+        // Load saved settings
+        function loadSettings() {
+            // Load theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+            updateThemeToggle();
+
+            // Load font size
+            const fontSize = localStorage.getItem('fontSize') || 'medium';
+            document.getElementById('fontSizeSelect').value = fontSize;
+
+            // Load other settings
+            ['autoScroll', 'sound', 'enterToSend', 'saveHistory'].forEach(setting => {
+                const saved = localStorage.getItem(setting);
+                if (saved !== null) {
+                    const toggle = document.getElementById(setting + 'Toggle');
+                    if (saved === 'true') {
+                        toggle.classList.add('active');
+                    } else {
+                        toggle.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        loadSettings();
+        loadUserInfo();
+
+        // Load user information
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/user-info');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('userEmail').textContent = data.email || 'Not available';
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+
+            fetch('/logout', { method: 'GET' })
+                .then(() => {
+                    window.location.href = '/login';
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    window.location.href = '/login';
+                });
+        }
+    </script>
+</body>
+
+</html>
